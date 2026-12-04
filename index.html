@@ -1532,7 +1532,7 @@
     </section>
 
     <p class="footer">
-      <strong>数据说明：</strong>本页只保存在当前浏览器的本地存储中，不会上传到网络。清理浏览器数据、更换浏览器或更换设备后记录不会自动同步，建议每周导出一次 JSON 备份。内置食物参考《中国食物成分表》常见可食部数值与常见食品标签整理，并受品种、烹调方式和品牌影响；包装食品请以实际营养标签为准。营养值不替代医生或营养师处方。
+      <strong>数据说明：</strong>本页只保存在当前浏览器的本地存储中，不会上传到网络。清理浏览器数据、更换浏览器或更换设备后记录不会自动同步，建议每周导出一次 JSON 备份。内置食物参考《中国食物成分表》常见可食部数值、USDA FoodData Central 与常见食品标签整理，并受品种、烹调方式和品牌影响；包装食品请以实际营养标签为准。营养值不替代医生或营养师处方。
     </p>
   </main>
 
@@ -1674,6 +1674,11 @@
         units: [GRAM_UNIT, { key: "根", label: "根", short: "根", grams: 150 }]
       },
       {
+        id: "purple-sweet-potato", name: "紫薯（蒸）", aliases: ["紫薯", "紫甘薯", "蒸紫薯"],
+        kcal: 86, protein: 1.6, carbs: 20.1, fat: 0.1, defaultUnit: "根",
+        units: [GRAM_UNIT, { key: "根", label: "根", short: "根", grams: 150 }]
+      },
+      {
         id: "corn", name: "玉米（煮）", aliases: ["玉米", "甜玉米", "煮玉米"],
         kcal: 112, protein: 4, carbs: 22.8, fat: 1.2, defaultUnit: "根",
         units: [GRAM_UNIT, { key: "根", label: "根", short: "根", grams: 180 }]
@@ -1711,6 +1716,11 @@
       {
         id: "tomato", name: "番茄", aliases: ["西红柿"],
         kcal: 15, protein: 0.9, carbs: 3.3, fat: 0.2, defaultUnit: "个",
+        units: [GRAM_UNIT, { key: "个", label: "个", short: "个", grams: 150 }]
+      },
+      {
+        id: "bell-pepper", name: "彩椒（生）", aliases: ["彩椒", "甜椒", "灯笼椒", "柿子椒", "红彩椒", "黄彩椒"],
+        kcal: 26, protein: 1, carbs: 6, fat: 0.3, defaultUnit: "个",
         units: [GRAM_UNIT, { key: "个", label: "个", short: "个", grams: 150 }]
       },
       {
