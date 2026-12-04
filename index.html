@@ -11,6 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="健身饮食记录">
   <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <title>每日训练与饮食记录</title>
   <style>
@@ -448,6 +449,39 @@
       background: #f6f8f6;
     }
 
+    .training-energy {
+      display: grid;
+      gap: 3px;
+      margin: -2px 0 14px;
+      border-left: 3px solid #b9783e;
+      padding: 10px 11px;
+      background: #fff8f0;
+    }
+
+    .training-energy span {
+      color: #7a563a;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .training-energy strong {
+      font-size: 17px;
+      line-height: 1.25;
+    }
+
+    .training-energy small {
+      color: #735f50;
+      font-size: 10px;
+      line-height: 1.5;
+    }
+
+    .training-energy.is-warning {
+      border-left-color: #a97735;
+      background: #fffaf0;
+    }
+
     .field {
       display: grid;
       gap: 4px;
@@ -785,7 +819,7 @@
 
     .weekly-metrics {
       display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 8px;
       margin-bottom: 13px;
     }
@@ -930,9 +964,12 @@
         width: 1px;
       }
 
-      .summary-strip,
-      .weekly-metrics {
+      .summary-strip {
         grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .weekly-metrics {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
       }
 
       .week-strip {
@@ -1258,9 +1295,9 @@
   <main class="shell">
     <section class="summary-strip" aria-label="当日汇总">
       <article class="metric">
-        <span>训练容量</span>
-        <strong id="summary-volume">0 kg</strong>
-        <small id="summary-sets">总组数 0</small>
+        <span>训练消耗</span>
+        <strong id="summary-training-kcal">待估算</strong>
+        <small id="summary-training-detail">容量 0 kg · 0 组</small>
       </article>
       <article class="metric">
         <span>热量</span>
@@ -1290,7 +1327,7 @@
           <div>
             <p class="section-kicker">Training</p>
             <h2 id="training-title">训练记录</h2>
-            <p class="heading-note">记录每个动作的组数、次数、重量和主观强度。</p>
+            <p class="heading-note">记录整场时长、动作组次和主观强度；消耗参考不会自动加进食目标。</p>
           </div>
           <button class="primary-button" id="add-exercise" type="button">
             <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
@@ -1318,6 +1355,12 @@
             <input id="training-minutes" type="number" min="0" max="300" step="1" inputmode="numeric" placeholder="0">
           </label>
           <button class="soft-button" id="load-suggested" type="button" style="border-color:#c7d4cf;color:#315246;background:#f4f8f6;">载入建议动作</button>
+        </div>
+
+        <div class="training-energy" id="training-energy" role="status" aria-live="polite">
+          <span>Training Energy</span>
+          <strong id="training-energy-value">填写体重和训练时长后估算</strong>
+          <small id="training-energy-detail">优先使用当天体重；当天未填时使用此前最近一次体重。</small>
         </div>
 
         <div class="column-head training-columns" aria-hidden="true">
@@ -1532,7 +1575,7 @@
     </section>
 
     <p class="footer">
-      <strong>数据说明：</strong>本页只保存在当前浏览器的本地存储中，不会上传到网络。清理浏览器数据、更换浏览器或更换设备后记录不会自动同步，建议每周导出一次 JSON 备份。内置食物参考《中国食物成分表》常见可食部数值、USDA FoodData Central 与常见食品标签整理，并受品种、烹调方式和品牌影响；包装食品请以实际营养标签为准。营养值不替代医生或营养师处方。
+      <strong>数据说明：</strong>本页只保存在当前浏览器的本地存储中，不会上传到网络。清理浏览器数据、更换浏览器或更换设备后记录不会自动同步，建议每周导出一次 JSON 备份。内置食物参考《中国食物成分表》常见可食部数值、USDA FoodData Central 与常见食品标签整理，并受品种、烹调方式和品牌影响；包装食品请以实际营养标签为准。训练消耗按 ACSM 代谢方程及 <a href="https://pacompendium.com/adult-compendium/" target="_blank" rel="noopener noreferrer">2024 Adult Compendium of Physical Activities</a> 的 MET 思路估算，误差可达约 20%–30%，仅作趋势参考，不替代实测。营养与训练数值不替代医生或营养师处方。
     </p>
   </main>
 
@@ -1616,6 +1659,17 @@
       4: { type: "腿 A", exercises: ["腿举", "腿屈伸", "髋外展", "提踵"] },
       5: { type: "胸 / 推 B", exercises: ["器械卧推", "上斜哑铃卧推", "绳索侧平举", "肱三头肌下压"] },
       6: { type: "拉 B", exercises: ["高位下拉", "反手高位下拉", "坐姿划船", "龙门架绳索弯举"] }
+    };
+    const TRAINING_ENERGY_PROFILES = {
+      "胸 / 推 A": { met: 3.5, label: "上肢抗阻" },
+      "拉 A": { met: 3.5, label: "上肢抗阻" },
+      "胸 / 推 B": { met: 3.5, label: "上肢抗阻" },
+      "拉 B": { met: 3.5, label: "上肢抗阻" },
+      "腿 A": { met: 4.2, label: "下肢抗阻" },
+      "腿 B": { met: 4.2, label: "下肢抗阻" },
+      "有氧": { met: 6, label: "有氧" },
+      "其他": { met: 3.6, label: "其他训练" },
+      "休息": { met: 1.3, label: "休息/活动" }
     };
 
     const DIET_PRESETS = [
@@ -1790,14 +1844,17 @@
       bodyPain: document.getElementById("body-pain"),
       bodyFlare: document.getElementById("body-flare"),
       bodyNotes: document.getElementById("body-notes"),
+      trainingEnergy: document.getElementById("training-energy"),
+      trainingEnergyValue: document.getElementById("training-energy-value"),
+      trainingEnergyDetail: document.getElementById("training-energy-detail"),
       weeklyMetrics: document.getElementById("weekly-metrics"),
       historyList: document.getElementById("history-list"),
       exportJson: document.getElementById("export-json"),
       exportCsv: document.getElementById("export-csv"),
       importTrigger: document.getElementById("import-trigger"),
       importFile: document.getElementById("import-file"),
-      summaryVolume: document.getElementById("summary-volume"),
-      summarySets: document.getElementById("summary-sets"),
+      summaryTrainingKcal: document.getElementById("summary-training-kcal"),
+      summaryTrainingDetail: document.getElementById("summary-training-detail"),
       summaryKcal: document.getElementById("summary-kcal"),
       summaryKcalNote: document.getElementById("summary-kcal-note"),
       summaryProtein: document.getElementById("summary-protein"),
@@ -1986,6 +2043,109 @@
       }, { sets: 0, volume: 0 });
     }
 
+    function resolveTrainingWeight(dateKey) {
+      const selectedDay = state.days[dateKey];
+      const selectedWeight = numberValue(selectedDay?.body?.weight);
+      if (selectedWeight >= 30 && selectedWeight <= 250) {
+        return { weight: selectedWeight, dateKey };
+      }
+
+      const previousKey = Object.keys(state.days)
+        .filter((key) => key <= dateKey)
+        .sort()
+        .reverse()
+        .find((key) => {
+          const weight = numberValue(state.days[key]?.body?.weight);
+          return weight >= 30 && weight <= 250;
+        });
+
+      if (!previousKey) {
+        return { weight: 0, dateKey: "" };
+      }
+      return {
+        weight: numberValue(state.days[previousKey].body.weight),
+        dateKey: previousKey
+      };
+    }
+
+    function trainingEnergyEstimate(day, dateKey) {
+      const totals = trainingTotals(day);
+      const type = day.training?.type || suggestedPlan(dateKey).type;
+      const profile = TRAINING_ENERGY_PROFILES[type] ?? TRAINING_ENERGY_PROFILES["其他"];
+      const enteredMinutes = numberValue(day.training?.minutes);
+      const estimatedMinutes = totals.sets > 0
+        ? Math.min(180, Math.max(15, Math.round(totals.sets * 5)))
+        : 0;
+      const minutes = type === "休息" ? 0 : enteredMinutes > 0 ? enteredMinutes : estimatedMinutes;
+      const durationSource = enteredMinutes > 0 ? "actual" : "estimated";
+      const weightInfo = resolveTrainingWeight(dateKey);
+
+      const rpeRows = (day.training?.exercises ?? []).filter((exercise) => {
+        const sets = numberValue(exercise.sets);
+        const rpe = Math.min(10, Math.max(0, numberValue(exercise.rpe)));
+        return sets > 0 && rpe > 0;
+      });
+      const rpeSets = rpeRows.reduce((sum, exercise) => sum + numberValue(exercise.sets), 0);
+      const weightedRpe = rpeSets > 0
+        ? rpeRows.reduce((sum, exercise) => {
+            const rpe = Math.min(10, Math.max(0, numberValue(exercise.rpe)));
+            return sum + rpe * numberValue(exercise.sets);
+          }, 0) / rpeSets
+        : 0;
+      const effectiveRpe = weightedRpe > 0 ? weightedRpe : 7;
+      const rpeFactor = Math.min(1.3, Math.max(0.85, 0.475 + effectiveRpe * 0.075));
+      const met = Math.min(
+        type === "有氧" ? 10 : type === "休息" ? 2 : 6,
+        Math.max(1, profile.met * rpeFactor)
+      );
+      const available = minutes > 0 && weightInfo.weight > 0 && type !== "休息";
+
+      if (!available) {
+        let reason = "填写当天体重和训练时长后估算。";
+        if (type === "休息") {
+          reason = "休息日不计额外训练消耗。";
+        } else if (!weightInfo.weight && minutes <= 0) {
+          reason = "还缺体重和训练时长；也可先填写动作组数自动估时。";
+        } else if (!weightInfo.weight) {
+          reason = "还缺体重；可在“身体状态”中填写当天或最近一次体重。";
+        } else if (minutes <= 0) {
+          reason = "还缺训练时长；填写实际分钟或至少一组动作后估算。";
+        }
+        return {
+          available: false,
+          kcal: 0,
+          low: 0,
+          high: 0,
+          minutes,
+          durationSource,
+          weight: weightInfo.weight,
+          weightDate: weightInfo.dateKey,
+          rpe: effectiveRpe,
+          rpeFilled: weightedRpe > 0,
+          met,
+          typeLabel: profile.label,
+          reason
+        };
+      }
+
+      const activeKcal = Math.max(0, (met - 1) * 3.5 * weightInfo.weight / 200 * minutes);
+      return {
+        available: true,
+        kcal: Math.round(activeKcal / 5) * 5,
+        low: Math.round(activeKcal * 0.8 / 5) * 5,
+        high: Math.round(activeKcal * 1.2 / 5) * 5,
+        minutes,
+        durationSource,
+        weight: weightInfo.weight,
+        weightDate: weightInfo.dateKey,
+        rpe: effectiveRpe,
+        rpeFilled: weightedRpe > 0,
+        met,
+        typeLabel: profile.label,
+        reason: ""
+      };
+    }
+
     function dietTotals(day) {
       return (day.diet?.meals ?? []).reduce((totals, meal) => {
         totals.kcal += numberValue(meal.kcal);
@@ -2047,11 +2207,21 @@
     function renderSummary() {
       const day = currentDay();
       const training = trainingTotals(day);
+      const energy = trainingEnergyEstimate(day, selectedDate);
       const diet = dietTotals(day);
       const supplements = supplementCount(day);
 
-      refs.summaryVolume.textContent = `${Math.round(training.volume).toLocaleString("zh-CN")} kg`;
-      refs.summarySets.textContent = `总组数 ${round(training.sets, 1)}`;
+      refs.summaryTrainingKcal.textContent = energy.available ? `约 ${energy.kcal} kcal` : "待估算";
+      const capacityText = `容量 ${Math.round(training.volume).toLocaleString("zh-CN")} kg · ${round(training.sets, 1)} 组`;
+      const trainingType = day.training?.type || suggestedPlan(selectedDate).type;
+      const trainingNote = energy.available
+        ? ""
+        : trainingType === "休息"
+          ? "休息日"
+          : energy.weight <= 0
+            ? "待补体重"
+            : "待补时长";
+      refs.summaryTrainingDetail.textContent = trainingNote ? `${capacityText} · ${trainingNote}` : capacityText;
       refs.summaryKcal.textContent = `${round(diet.kcal)} / ${DIET_TARGETS.kcal}`;
       refs.summaryKcalNote.textContent = diet.kcal > DIET_TARGETS.kcal
         ? `超出 ${round(diet.kcal - DIET_TARGETS.kcal)} kcal`
@@ -2076,6 +2246,29 @@
       refs.targetProtein.classList.toggle("is-over", diet.protein > 140);
       refs.targetCarbs.classList.toggle("is-over", diet.carbs > DIET_TARGETS.carbs + 30);
       refs.targetFat.classList.toggle("is-over", diet.fat > DIET_TARGETS.fat + 10);
+      renderTrainingEnergy(day);
+    }
+
+    function renderTrainingEnergy(day) {
+      const energy = trainingEnergyEstimate(day, selectedDate);
+      refs.trainingEnergy.classList.toggle("is-warning", !energy.available);
+      if (!energy.available) {
+        refs.trainingEnergyValue.textContent = energy.reason;
+        refs.trainingEnergyDetail.textContent = "估算只用于观察趋势，不自动加进食目标。";
+        return;
+      }
+
+      const durationText = energy.durationSource === "actual"
+        ? `实际 ${round(energy.minutes)} 分钟`
+        : `按总组数估算 ${round(energy.minutes)} 分钟`;
+      const weightText = energy.weightDate === selectedDate
+        ? `体重 ${round(energy.weight, 1)} kg`
+        : `体重 ${round(energy.weight, 1)} kg（取 ${energy.weightDate}）`;
+      const rpeText = energy.rpeFilled
+        ? `RPE ${round(energy.rpe, 1)}`
+        : `RPE 未填，按 7.0`;
+      refs.trainingEnergyValue.textContent = `约 ${energy.kcal} kcal`;
+      refs.trainingEnergyDetail.textContent = `参考范围 ${energy.low}–${energy.high} kcal · ${durationText} · ${energy.typeLabel} · ${round(energy.met, 1)} MET · ${rpeText} · ${weightText}`;
     }
 
     function renderTraining() {
@@ -2340,11 +2533,21 @@
         : 0;
       const totalSets = recordedDays.reduce((sum, item) => sum + trainingTotals(item.day).sets, 0);
       const totalVolume = recordedDays.reduce((sum, item) => sum + trainingTotals(item.day).volume, 0);
+      const trainingEstimates = recordedDays.map((item) => trainingEnergyEstimate(item.day, item.key));
+      const totalTrainingMinutes = trainingEstimates.reduce((sum, energy) => sum + energy.minutes, 0);
+      const totalTrainingKcal = trainingEstimates.reduce((sum, energy) => sum + (energy.available ? energy.kcal : 0), 0);
 
       refs.weeklyMetrics.innerHTML = [
         ["有记录", `${recordedDays.length} / 7 天`],
         ["训练次数", `${trainingDays.length} 次`],
+        ["训练时长", `${round(totalTrainingMinutes)} 分钟`],
+        ["训练消耗", totalTrainingKcal > 0
+          ? `约 ${totalTrainingKcal.toLocaleString("zh-CN")} kcal`
+          : trainingDays.length > 0
+            ? "待补数据"
+            : "0 kcal"],
         ["总组数", `${round(totalSets, 1)} 组`],
+        ["总训练容量", `${Math.round(totalVolume).toLocaleString("zh-CN")} kg`],
         ["平均热量", `${round(avgKcal)} kcal`],
         ["平均蛋白", `${round(avgProtein, 1)} g`]
       ].map(([label, value]) => `
@@ -2352,12 +2555,7 @@
           <span>${label}</span>
           <strong>${value}</strong>
         </div>
-      `).join("") + `
-        <div class="weekly-metric">
-          <span>总训练容量</span>
-          <strong>${Math.round(totalVolume).toLocaleString("zh-CN")} kg</strong>
-        </div>
-      `;
+      `).join("");
 
       if (!recordedDays.length) {
         refs.historyList.innerHTML = '<div class="empty-state">这 7 天还没有记录。填写后会在这里生成趋势摘要。</div>';
@@ -2368,6 +2566,7 @@
         const date = parseDateKey(key);
         const diet = dietTotals(day);
         const training = trainingTotals(day);
+        const energy = trainingEnergyEstimate(day, key);
         return `
           <div class="history-row">
             <div>
@@ -2376,7 +2575,7 @@
             </div>
             <div>
               ${escapeHtml(day.training?.type || suggestedPlan(key).type)}
-              <small>${round(training.sets, 1)} 组 · ${Math.round(training.volume).toLocaleString("zh-CN")} kg</small>
+              <small>${round(training.sets, 1)} 组 · ${Math.round(training.volume).toLocaleString("zh-CN")} kg · ${energy.available ? `约 ${energy.kcal} kcal` : "消耗待估算"}</small>
             </div>
             <div class="history-measure optional-history">
               <strong>${round(diet.kcal)}</strong>
@@ -2776,13 +2975,14 @@
     refs.exportCsv.addEventListener("click", () => {
       const headers = [
         "日期", "训练类型", "训练分钟", "动作数", "总组数", "训练容量kg",
-        "热量kcal", "蛋白质g", "碳水g", "脂肪g", "鸡蛋个", "补剂完成数",
+        "训练消耗kcal", "热量kcal", "蛋白质g", "碳水g", "脂肪g", "鸡蛋个", "补剂完成数",
         "体重kg", "睡眠h", "饮水ml", "疼痛0-10", "疑似急性发作", "训练备注", "身体备注"
       ];
       const rows = Object.keys(state.days).sort().filter((key) => isRecorded(state.days[key])).map((key) => {
         const day = normalizeDay(state.days[key], key);
         const training = trainingTotals(day);
         const diet = dietTotals(day);
+        const energy = trainingEnergyEstimate(day, key);
         return [
           key,
           day.training.type,
@@ -2790,6 +2990,7 @@
           day.training.exercises.length,
           round(training.sets, 1),
           round(training.volume, 1),
+          energy.available ? energy.kcal : "",
           round(diet.kcal, 1),
           round(diet.protein, 1),
           round(diet.carbs, 1),
