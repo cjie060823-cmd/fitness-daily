@@ -335,7 +335,7 @@
 
     .summary-strip {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 10px;
       margin-bottom: 16px;
     }
@@ -368,6 +368,11 @@
       margin-top: 2px;
       color: var(--muted);
       font-size: 10px;
+    }
+
+    .metric.is-over {
+      border-color: #e4b477;
+      background: var(--amber-soft);
     }
 
     .main-grid {
@@ -534,7 +539,7 @@
 
     .diet-columns,
     .diet-row {
-      grid-template-columns: 76px minmax(126px, 1fr) 62px 62px 62px 62px 52px 34px;
+      grid-template-columns: 68px minmax(110px, 1fr) 54px 54px 54px 54px 54px 50px 34px;
     }
 
     .entry-list {
@@ -604,7 +609,7 @@
 
     .target-strip {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 7px;
       margin-bottom: 13px;
     }
@@ -729,7 +734,7 @@
 
     .packaged-entry-body {
       display: grid;
-      grid-template-columns: minmax(180px, 1fr) repeat(4, minmax(72px, 0.4fr));
+      grid-template-columns: minmax(180px, 1fr) repeat(5, minmax(72px, 0.4fr));
       gap: 8px;
       padding: 0 10px 10px;
     }
@@ -1021,10 +1026,6 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
-      .summary-strip .metric:last-child {
-        grid-column: 1 / -1;
-      }
-
       .metric {
         padding: 11px 12px;
       }
@@ -1071,28 +1072,54 @@
       }
 
       .diet-row {
-        grid-template-columns: repeat(4, minmax(0, 1fr)) 34px;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         align-items: end;
       }
 
-      .diet-row .meal-cell,
-      .diet-row .name-cell {
-        grid-column: span 2;
+      .diet-row .meal-cell {
+        grid-column: 1;
+        grid-row: 1;
       }
 
-      .diet-row .calorie-cell,
-      .diet-row .protein-cell,
-      .diet-row .carb-cell,
+      .diet-row .name-cell {
+        grid-column: 2 / 4;
+        grid-row: 1;
+      }
+
+      .diet-row .calorie-cell {
+        grid-column: 1;
+        grid-row: 2;
+      }
+
+      .diet-row .protein-cell {
+        grid-column: 2;
+        grid-row: 2;
+      }
+
+      .diet-row .carb-cell {
+        grid-column: 3;
+        grid-row: 2;
+      }
+
       .diet-row .fat-cell {
-        grid-column: span 1;
+        grid-column: 4;
+        grid-row: 2;
+      }
+
+      .diet-row .sodium-cell {
+        grid-column: 1 / 3;
+        grid-row: 3;
       }
 
       .diet-row .egg-cell {
-        grid-column: span 2;
+        grid-column: 3 / 5;
+        grid-row: 3;
       }
 
       .diet-row .delete-button {
-        grid-column: 5;
+        grid-column: 4;
+        grid-row: 1;
+        justify-self: end;
       }
 
       .row-label {
@@ -1101,6 +1128,10 @@
 
       .target-strip {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .target-strip .target:last-child {
+        grid-column: 1 / -1;
       }
 
       .quick-add,
@@ -1309,6 +1340,11 @@
         <strong id="summary-protein">0 / 120 g</strong>
         <small id="summary-protein-note">目标以内</small>
       </article>
+      <article class="metric" id="summary-sodium-card">
+        <span>钠</span>
+        <strong id="summary-sodium">0 / 2000 mg</strong>
+        <small id="summary-sodium-note">参考上限</small>
+      </article>
       <article class="metric">
         <span>鸡蛋</span>
         <strong id="summary-eggs">0 / 4 个</strong>
@@ -1403,7 +1439,7 @@
           <div>
             <p class="section-kicker">Nutrition</p>
             <h2 id="diet-title">饮食记录</h2>
-            <p class="heading-note">输入食物和份量即可估算热量；包装食品可按每 100 g 营养标签计算。</p>
+            <p class="heading-note">输入食物和份量即可估算热量与钠；酱料可按“勺”记录，包装食品可按每 100 g 标签计算。</p>
           </div>
           <button class="danger-button" id="clear-day" type="button">
             <svg class="icon" aria-hidden="true"><use href="#icon-trash"></use></svg>
@@ -1427,6 +1463,10 @@
           <div class="target" id="target-fat">
             <span>脂肪</span>
             <strong id="target-fat-value">0 / 60 g</strong>
+          </div>
+          <div class="target" id="target-sodium">
+            <span>钠（参考上限）</span>
+            <strong id="target-sodium-value">0 / 2000 mg</strong>
           </div>
         </div>
 
@@ -1467,7 +1507,7 @@
             </label>
             <div class="nutrition-preview" aria-live="polite">
               <strong id="food-preview-kcal">0 kcal</strong>
-              <span id="food-preview-macros">蛋白 0 g · 碳水 0 g · 脂肪 0 g</span>
+              <span id="food-preview-macros">蛋白 0 g · 碳水 0 g · 脂肪 0 g · 钠 0 mg</span>
             </div>
             <button class="primary-button" type="submit">
               <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
@@ -1495,6 +1535,10 @@
                 <span>脂肪 g</span>
                 <input id="label-fat" type="number" min="0" step="0.1" inputmode="decimal" placeholder="每100g">
               </label>
+              <label class="field">
+                <span>钠 mg</span>
+                <input id="label-sodium" type="number" min="0" step="1" inputmode="numeric" placeholder="每100g">
+              </label>
             </div>
           </details>
         </details>
@@ -1506,6 +1550,7 @@
           <span>蛋白</span>
           <span>碳水</span>
           <span>脂肪</span>
+          <span>钠 mg</span>
           <span>鸡蛋</span>
           <span></span>
         </div>
@@ -1575,7 +1620,7 @@
     </section>
 
     <p class="footer">
-      <strong>数据说明：</strong>本页只保存在当前浏览器的本地存储中，不会上传到网络。清理浏览器数据、更换浏览器或更换设备后记录不会自动同步，建议每周导出一次 JSON 备份。内置食物参考《中国食物成分表》常见可食部数值、USDA FoodData Central 与常见食品标签整理，并受品种、烹调方式和品牌影响；包装食品请以实际营养标签为准。训练消耗按 ACSM 代谢方程及 <a href="https://pacompendium.com/adult-compendium/" target="_blank" rel="noopener noreferrer">2024 Adult Compendium of Physical Activities</a> 的 MET 思路估算，误差可达约 20%–30%，仅作趋势参考，不替代实测。营养与训练数值不替代医生或营养师处方。
+      <strong>数据说明：</strong>本页只保存在当前浏览器的本地存储中，不会上传到网络。清理浏览器数据、更换浏览器或更换设备后记录不会自动同步，建议每周导出一次 JSON 备份。内置食物参考《中国食物成分表》常见可食部数值、USDA FoodData Central 与常见食品标签整理，并受品种、烹调方式和品牌影响；包装食品请以实际营养标签为准。生抽、凉拌汁和牛肉酱已按你提供的包装标签录入：生抽 1 勺按 10 mL、凉拌汁 1 勺按 15 mL、牛肉酱 1 勺按 10 g 折算，实际用勺大小会使结果产生偏差；更换品牌时，可在“包装食品”中按每 100 g 标签值覆盖。钠 2000 mg/天为《中国居民膳食指南（2022）》食盐少于 5 g/天的换算参考值，个人目标应以医生或营养师建议为准。训练消耗按 ACSM 代谢方程及 <a href="https://pacompendium.com/adult-compendium/" target="_blank" rel="noopener noreferrer">2024 Adult Compendium of Physical Activities</a> 的 MET 思路估算，误差可达约 20%–30%，仅作趋势参考，不替代实测。营养与训练数值不替代医生或营养师处方。
     </p>
   </main>
 
@@ -1583,7 +1628,7 @@
     const STORAGE_KEY = "fitness-daily-tracker-v1";
     const PROFILE_STORAGE_KEY = "fitness-daily-profile-v1";
     const DEFAULT_PROFILE = {
-      targets: { kcal: 2000, protein: 120, carbs: 250, fat: 60, eggs: 4 },
+      targets: { kcal: 2000, protein: 120, carbs: 250, fat: 60, eggs: 4, sodium: 2000 },
       supplements: [
         { key: "b1", label: "维生素 B1", detail: "按个人方案或包装说明记录" },
         { key: "creatine", label: "肌酸", detail: "按个人方案记录" },
@@ -1622,7 +1667,8 @@
           protein: positiveNumber(targets.protein, DEFAULT_PROFILE.targets.protein),
           carbs: positiveNumber(targets.carbs, DEFAULT_PROFILE.targets.carbs),
           fat: positiveNumber(targets.fat, DEFAULT_PROFILE.targets.fat),
-          eggs: positiveNumber(targets.eggs, DEFAULT_PROFILE.targets.eggs)
+          eggs: positiveNumber(targets.eggs, DEFAULT_PROFILE.targets.eggs),
+          sodium: positiveNumber(targets.sodium, DEFAULT_PROFILE.targets.sodium)
         },
         supplements: cleanSupplements.length ? cleanSupplements : DEFAULT_PROFILE.supplements
       };
@@ -1673,146 +1719,164 @@
     };
 
     const DIET_PRESETS = [
-      { group: "早餐", meal: "早餐", name: "纯美式", kcal: 0, protein: 0, carbs: 0, fat: 0, eggs: 0 },
-      { group: "早餐", meal: "早餐", name: "纯美式鸡蛋面包", kcal: 470, protein: 23, carbs: 60, fat: 14, eggs: 2 },
-      { group: "早餐", meal: "早餐", name: "纯美式燕麦蛋", kcal: 500, protein: 26, carbs: 73, fat: 15, eggs: 2 },
-      { group: "早餐", meal: "早餐", name: "纯美式鸡肉蛋", kcal: 480, protein: 37, carbs: 53, fat: 14, eggs: 2 },
-      { group: "早餐补偿", meal: "加餐", name: "早餐补偿并入午晚餐", kcal: 546, protein: 25, carbs: 79, fat: 16, eggs: 2 },
-      { group: "午餐", meal: "午餐", name: "面包鸡肉蛋盘", kcal: 530, protein: 40, carbs: 61, fat: 12, eggs: 1 },
-      { group: "午餐", meal: "午餐", name: "土豆鸡肉蛋碗", kcal: 550, protein: 37, carbs: 70, fat: 8, eggs: 1 },
-      { group: "午餐", meal: "午餐", name: "红薯鸡肉蛋碗", kcal: 580, protein: 36, carbs: 85, fat: 8, eggs: 1 },
-      { group: "午餐", meal: "午餐", name: "荞麦面鸡胸蛋菜锅", kcal: 580, protein: 57, carbs: 66, fat: 11, eggs: 1 },
-      { group: "晚餐", meal: "晚餐", name: "土豆鸡肉蛋菜锅", kcal: 610, protein: 38, carbs: 76, fat: 8, eggs: 1 },
-      { group: "晚餐", meal: "晚餐", name: "红薯鸡肉蛋菜锅", kcal: 700, protein: 38, carbs: 120, fat: 8, eggs: 1 },
-      { group: "晚餐", meal: "晚餐", name: "面包鸡肉蛋餐", kcal: 560, protein: 40, carbs: 65, fat: 8, eggs: 1 },
-      { group: "加餐", meal: "加餐", name: "核桃苹果", kcal: 210, protein: 5, carbs: 24, fat: 13, eggs: 0 },
-      { group: "加餐", meal: "加餐", name: "燕麦香蕉", kcal: 240, protein: 6, carbs: 53, fat: 4, eggs: 0 },
-      { group: "加餐", meal: "加餐", name: "鸡胸苹果面包", kcal: 260, protein: 23, carbs: 43, fat: 4, eggs: 0 },
-      { group: "加餐", meal: "加餐", name: "赣南脐橙一个", kcal: 96, protein: 1.6, carbs: 22.2, fat: 0.4, eggs: 0 },
-      { group: "加餐", meal: "加餐", name: "奶香香蕉", kcal: 250, protein: 9, carbs: 35, fat: 9, eggs: 0 }
+      { group: "早餐", meal: "早餐", name: "纯美式", kcal: 0, protein: 0, carbs: 0, fat: 0, sodium: 0, eggs: 0 },
+      { group: "早餐", meal: "早餐", name: "纯美式鸡蛋面包", kcal: 470, protein: 23, carbs: 60, fat: 14, sodium: 450, eggs: 2 },
+      { group: "早餐", meal: "早餐", name: "纯美式燕麦蛋", kcal: 500, protein: 26, carbs: 73, fat: 15, sodium: 180, eggs: 2 },
+      { group: "早餐", meal: "早餐", name: "纯美式鸡肉蛋", kcal: 480, protein: 37, carbs: 53, fat: 14, sodium: 320, eggs: 2 },
+      { group: "早餐补偿", meal: "加餐", name: "早餐补偿并入午晚餐", kcal: 546, protein: 25, carbs: 79, fat: 16, sodium: 600, eggs: 2 },
+      { group: "午餐", meal: "午餐", name: "面包鸡肉蛋盘", kcal: 530, protein: 40, carbs: 61, fat: 12, sodium: 520, eggs: 1 },
+      { group: "午餐", meal: "午餐", name: "土豆鸡肉蛋碗", kcal: 550, protein: 37, carbs: 70, fat: 8, sodium: 260, eggs: 1 },
+      { group: "午餐", meal: "午餐", name: "红薯鸡肉蛋碗", kcal: 580, protein: 36, carbs: 85, fat: 8, sodium: 280, eggs: 1 },
+      { group: "午餐", meal: "午餐", name: "荞麦面鸡胸蛋菜锅", kcal: 580, protein: 57, carbs: 66, fat: 11, sodium: 1120, eggs: 1 },
+      { group: "晚餐", meal: "晚餐", name: "土豆鸡肉蛋菜锅", kcal: 610, protein: 38, carbs: 76, fat: 8, sodium: 220, eggs: 1 },
+      { group: "晚餐", meal: "晚餐", name: "红薯鸡肉蛋菜锅", kcal: 700, protein: 38, carbs: 120, fat: 8, sodium: 240, eggs: 1 },
+      { group: "晚餐", meal: "晚餐", name: "面包鸡肉蛋餐", kcal: 560, protein: 40, carbs: 65, fat: 8, sodium: 520, eggs: 1 },
+      { group: "加餐", meal: "加餐", name: "核桃苹果", kcal: 210, protein: 5, carbs: 24, fat: 13, sodium: 4, eggs: 0 },
+      { group: "加餐", meal: "加餐", name: "燕麦香蕉", kcal: 240, protein: 6, carbs: 53, fat: 4, sodium: 3, eggs: 0 },
+      { group: "加餐", meal: "加餐", name: "鸡胸苹果面包", kcal: 260, protein: 23, carbs: 43, fat: 4, sodium: 260, eggs: 0 },
+      { group: "加餐", meal: "加餐", name: "赣南脐橙一个", kcal: 96, protein: 1.6, carbs: 22.2, fat: 0.4, sodium: 1, eggs: 0 },
+      { group: "加餐", meal: "加餐", name: "奶香香蕉", kcal: 250, protein: 9, carbs: 35, fat: 9, sodium: 112, eggs: 0 }
     ];
 
     const GRAM_UNIT = { key: "g", label: "克", short: "g", grams: 1 };
+    const TEN_MILLILITER_SPOON_UNIT = { key: "勺", label: "勺（标签1份 = 10 mL）", short: "勺", grams: 10, basisLabel: "10 mL标签份量" };
+    const FIFTEEN_MILLILITER_SPOON_UNIT = { key: "勺", label: "勺（标签1份 = 15 mL）", short: "勺", grams: 15, basisLabel: "15 mL标签份量" };
+    const TEN_GRAM_SPOON_UNIT = { key: "勺", label: "勺（约10 g）", short: "勺", grams: 10, basisLabel: "10 g估算" };
     const FOOD_DATABASE = [
       {
         id: "egg", name: "水煮鸡蛋", aliases: ["鸡蛋", "煮鸡蛋", "蛋"],
-        kcal: 144, protein: 13.3, carbs: 2.8, fat: 8.8, defaultUnit: "个",
+        kcal: 144, protein: 13.3, carbs: 2.8, fat: 8.8, sodium: 131, defaultUnit: "个",
         units: [GRAM_UNIT, { key: "个", label: "个", short: "个", grams: 50 }]
       },
       {
         id: "chicken-breast", name: "熟鸡胸肉", aliases: ["鸡胸肉", "鸡胸", "即食鸡胸肉"],
-        kcal: 165, protein: 31, carbs: 0, fat: 3.6, defaultUnit: "g",
+        kcal: 165, protein: 31, carbs: 0, fat: 3.6, sodium: 63, defaultUnit: "g",
         units: [GRAM_UNIT]
       },
       {
         id: "oats", name: "燕麦片（干）", aliases: ["燕麦", "燕麦片", "原味燕麦"],
-        kcal: 379, protein: 13.2, carbs: 67.7, fat: 6.5, defaultUnit: "g",
+        kcal: 379, protein: 13.2, carbs: 67.7, fat: 6.5, sodium: 2, defaultUnit: "g",
         units: [GRAM_UNIT, { key: "勺", label: "勺", short: "勺", grams: 10 }]
       },
       {
         id: "black-coffee", name: "黑咖啡（无糖）", aliases: ["黑咖啡", "纯美式", "美式咖啡"],
-        kcal: 0, protein: 0, carbs: 0, fat: 0, defaultUnit: "杯",
+        kcal: 0, protein: 0, carbs: 0, fat: 0, sodium: 2, defaultUnit: "杯",
         units: [GRAM_UNIT, { key: "杯", label: "杯（约250 ml）", short: "杯", grams: 250 }]
       },
       {
         id: "whole-wheat-bread", name: "全麦面包", aliases: ["黑麦面包", "全麦吐司", "面包"],
-        kcal: 247, protein: 9.7, carbs: 41.3, fat: 4.2, defaultUnit: "片",
+        kcal: 247, protein: 9.7, carbs: 41.3, fat: 4.2, sodium: 400, defaultUnit: "片",
         units: [GRAM_UNIT, { key: "片", label: "片", short: "片", grams: 35 }]
       },
       {
         id: "potato", name: "土豆（蒸）", aliases: ["土豆", "马铃薯", "蒸土豆"],
-        kcal: 77, protein: 2, carbs: 17.2, fat: 0.1, defaultUnit: "个",
+        kcal: 77, protein: 2, carbs: 17.2, fat: 0.1, sodium: 6, defaultUnit: "个",
         units: [GRAM_UNIT, { key: "个", label: "个", short: "个", grams: 150 }]
       },
       {
         id: "sweet-potato", name: "红薯（蒸）", aliases: ["红薯", "地瓜", "甘薯", "蒸红薯"],
-        kcal: 86, protein: 1.6, carbs: 20.1, fat: 0.1, defaultUnit: "根",
+        kcal: 86, protein: 1.6, carbs: 20.1, fat: 0.1, sodium: 28, defaultUnit: "根",
         units: [GRAM_UNIT, { key: "根", label: "根", short: "根", grams: 150 }]
       },
       {
         id: "purple-sweet-potato", name: "紫薯（蒸）", aliases: ["紫薯", "紫甘薯", "蒸紫薯"],
-        kcal: 86, protein: 1.6, carbs: 20.1, fat: 0.1, defaultUnit: "根",
+        kcal: 86, protein: 1.6, carbs: 20.1, fat: 0.1, sodium: 28, defaultUnit: "根",
         units: [GRAM_UNIT, { key: "根", label: "根", short: "根", grams: 150 }]
       },
       {
         id: "corn", name: "玉米（煮）", aliases: ["玉米", "甜玉米", "煮玉米"],
-        kcal: 112, protein: 4, carbs: 22.8, fat: 1.2, defaultUnit: "根",
+        kcal: 112, protein: 4, carbs: 22.8, fat: 1.2, sodium: 1, defaultUnit: "根",
         units: [GRAM_UNIT, { key: "根", label: "根", short: "根", grams: 180 }]
       },
       {
         id: "rice", name: "米饭（熟）", aliases: ["米饭", "白米饭", "熟米饭"],
-        kcal: 116, protein: 2.6, carbs: 25.9, fat: 0.3, defaultUnit: "g",
+        kcal: 116, protein: 2.6, carbs: 25.9, fat: 0.3, sodium: 1, defaultUnit: "g",
         units: [GRAM_UNIT, { key: "碗", label: "碗", short: "碗", grams: 150 }]
       },
       {
         id: "apple", name: "苹果", aliases: ["红富士", "青苹果"],
-        kcal: 53, protein: 0.4, carbs: 13.7, fat: 0.2, defaultUnit: "个",
+        kcal: 53, protein: 0.4, carbs: 13.7, fat: 0.2, sodium: 2, defaultUnit: "个",
         units: [GRAM_UNIT, { key: "个", label: "个", short: "个", grams: 180 }]
       },
       {
         id: "buckwheat-noodles-dry", name: "荞麦面（干，包装标签）", aliases: ["荞麦面", "0脂荞麦面", "0脂荞麦面(花色挂面)", "花色挂面", "荞麦挂面", "荞麦面条"],
-        kcal: 363, protein: 11.5, carbs: 75, fat: 1.3, defaultUnit: "g",
+        kcal: 363, protein: 11.5, carbs: 75, fat: 1.3, sodium: 1200, defaultUnit: "g",
         units: [GRAM_UNIT]
       },
       {
         id: "banana", name: "香蕉", aliases: ["芭蕉"],
-        kcal: 93, protein: 1.4, carbs: 22, fat: 0.2, defaultUnit: "根",
+        kcal: 93, protein: 1.4, carbs: 22, fat: 0.2, sodium: 1, defaultUnit: "根",
         units: [GRAM_UNIT, { key: "根", label: "根", short: "根", grams: 120 }]
       },
       {
         id: "orange", name: "橙子", aliases: ["橙", "甜橙"],
-        kcal: 48, protein: 0.8, carbs: 11.1, fat: 0.2, defaultUnit: "个",
+        kcal: 48, protein: 0.8, carbs: 11.1, fat: 0.2, sodium: 1, defaultUnit: "个",
         units: [GRAM_UNIT, { key: "个", label: "个", short: "个", grams: 200 }]
       },
       {
         id: "gannan-navel-orange", name: "赣南脐橙", aliases: ["赣南橙", "脐橙", "赣南脐橙（新鲜）"],
-        kcal: 48, protein: 0.8, carbs: 11.1, fat: 0.2, defaultUnit: "个",
+        kcal: 48, protein: 0.8, carbs: 11.1, fat: 0.2, sodium: 1, defaultUnit: "个",
         units: [GRAM_UNIT, { key: "个", label: "个（约200 g）", short: "个", grams: 200 }]
       },
       {
         id: "pear", name: "梨", aliases: ["雪梨", "香梨"],
-        kcal: 51, protein: 0.4, carbs: 13.3, fat: 0.2, defaultUnit: "个",
+        kcal: 51, protein: 0.4, carbs: 13.3, fat: 0.2, sodium: 2, defaultUnit: "个",
         units: [GRAM_UNIT, { key: "个", label: "个", short: "个", grams: 200 }]
       },
       {
         id: "broccoli", name: "西兰花（煮）", aliases: ["西兰花", "绿花菜"],
-        kcal: 35, protein: 2.4, carbs: 7.2, fat: 0.4, defaultUnit: "g",
+        kcal: 35, protein: 2.4, carbs: 7.2, fat: 0.4, sodium: 33, defaultUnit: "g",
         units: [GRAM_UNIT]
       },
       {
         id: "tomato", name: "番茄", aliases: ["西红柿"],
-        kcal: 15, protein: 0.9, carbs: 3.3, fat: 0.2, defaultUnit: "个",
+        kcal: 15, protein: 0.9, carbs: 3.3, fat: 0.2, sodium: 5, defaultUnit: "个",
         units: [GRAM_UNIT, { key: "个", label: "个", short: "个", grams: 150 }]
       },
       {
         id: "bell-pepper", name: "彩椒（生）", aliases: ["彩椒", "甜椒", "灯笼椒", "柿子椒", "红彩椒", "黄彩椒"],
-        kcal: 26, protein: 1, carbs: 6, fat: 0.3, defaultUnit: "个",
+        kcal: 26, protein: 1, carbs: 6, fat: 0.3, sodium: 3, defaultUnit: "个",
         units: [GRAM_UNIT, { key: "个", label: "个", short: "个", grams: 150 }]
       },
       {
         id: "carrot", name: "胡萝卜（煮）", aliases: ["胡萝卜", "红萝卜"],
-        kcal: 32, protein: 0.8, carbs: 7.7, fat: 0.2, defaultUnit: "根",
+        kcal: 32, protein: 0.8, carbs: 7.7, fat: 0.2, sodium: 69, defaultUnit: "根",
         units: [GRAM_UNIT, { key: "根", label: "根", short: "根", grams: 120 }]
       },
       {
         id: "walnut", name: "核桃仁", aliases: ["核桃", "去壳核桃"],
-        kcal: 646, protein: 14.9, carbs: 19.1, fat: 58.8, defaultUnit: "g",
+        kcal: 646, protein: 14.9, carbs: 19.1, fat: 58.8, sodium: 2, defaultUnit: "g",
         units: [GRAM_UNIT]
       },
       {
         id: "soy-milk", name: "无糖豆浆", aliases: ["豆浆", "原味豆浆"],
-        kcal: 31, protein: 3, carbs: 1.2, fat: 1.6, defaultUnit: "盒",
+        kcal: 31, protein: 3, carbs: 1.2, fat: 1.6, sodium: 40, defaultUnit: "盒",
         units: [GRAM_UNIT, { key: "盒", label: "盒（约250 ml）", short: "盒", grams: 250 }]
       },
       {
         id: "milk", name: "纯牛奶", aliases: ["牛奶", "全脂牛奶"],
-        kcal: 54, protein: 3, carbs: 5, fat: 3, defaultUnit: "盒",
+        kcal: 54, protein: 3, carbs: 5, fat: 3, sodium: 44, defaultUnit: "盒",
         units: [GRAM_UNIT, { key: "盒", label: "盒（约250 ml）", short: "盒", grams: 250 }]
       },
       {
         id: "canned-tuna", name: "水浸金枪鱼罐头", aliases: ["金枪鱼", "吞拿鱼", "水浸金枪鱼"],
-        kcal: 116, protein: 25.5, carbs: 0, fat: 0.8, defaultUnit: "罐",
+        kcal: 116, protein: 25.5, carbs: 0, fat: 0.8, sodium: 247, defaultUnit: "罐",
         units: [GRAM_UNIT, { key: "罐", label: "罐（沥干约80 g）", short: "罐", grams: 80 }]
+      },
+      {
+        id: "light-soy-sauce", name: "生抽（包装标签）", aliases: ["生抽", "酱油", "味极鲜", "凉拌酱油", "金标生抽"],
+        kcal: 81.3, protein: 13, carbs: 7, fat: 0, sodium: 7070, defaultUnit: "勺", labelBased: true,
+        units: [GRAM_UNIT, TEN_MILLILITER_SPOON_UNIT]
+      },
+      {
+        id: "salad-dressing", name: "凉拌汁（包装标签）", aliases: ["凉拌汁", "凉拌酱汁", "油醋汁", "沙拉汁", "海天凉拌汁"],
+        kcal: 66.9, protein: 9.3, carbs: 7.3, fat: 0, sodium: 4847, defaultUnit: "勺", labelBased: true,
+        units: [GRAM_UNIT, FIFTEEN_MILLILITER_SPOON_UNIT]
+      },
+      {
+        id: "beef-paste", name: "牛肉酱（包装标签）", aliases: ["牛肉酱", "香辣牛肉酱", "拌饭酱"],
+        kcal: 477, protein: 5.4, carbs: 9.6, fat: 47, sodium: 2400, defaultUnit: "勺", labelBased: true,
+        units: [GRAM_UNIT, TEN_GRAM_SPOON_UNIT]
       }
     ];
 
@@ -1847,6 +1911,7 @@
       labelProtein: document.getElementById("label-protein"),
       labelCarbs: document.getElementById("label-carbs"),
       labelFat: document.getElementById("label-fat"),
+      labelSodium: document.getElementById("label-sodium"),
       dietList: document.getElementById("diet-list"),
       clearDay: document.getElementById("clear-day"),
       supplementList: document.getElementById("supplement-list"),
@@ -1871,6 +1936,9 @@
       summaryKcalNote: document.getElementById("summary-kcal-note"),
       summaryProtein: document.getElementById("summary-protein"),
       summaryProteinNote: document.getElementById("summary-protein-note"),
+      summarySodiumCard: document.getElementById("summary-sodium-card"),
+      summarySodium: document.getElementById("summary-sodium"),
+      summarySodiumNote: document.getElementById("summary-sodium-note"),
       summaryEggs: document.getElementById("summary-eggs"),
       summaryEggsNote: document.getElementById("summary-eggs-note"),
       summarySupplements: document.getElementById("summary-supplements"),
@@ -1881,7 +1949,9 @@
       targetCarbs: document.getElementById("target-carbs"),
       targetCarbsValue: document.getElementById("target-carbs-value"),
       targetFat: document.getElementById("target-fat"),
-      targetFatValue: document.getElementById("target-fat-value")
+      targetFatValue: document.getElementById("target-fat-value"),
+      targetSodium: document.getElementById("target-sodium"),
+      targetSodiumValue: document.getElementById("target-sodium-value")
     };
 
     const todayKey = formatDateKey(new Date());
@@ -1968,6 +2038,7 @@
                 protein: meal.protein ?? "",
                 carbs: meal.carbs ?? "",
                 fat: meal.fat ?? "",
+                sodium: meal.sodium ?? "",
                 eggs: meal.eggs ?? ""
               }))
             : []
@@ -2164,9 +2235,10 @@
         totals.protein += numberValue(meal.protein);
         totals.carbs += numberValue(meal.carbs);
         totals.fat += numberValue(meal.fat);
+        totals.sodium += numberValue(meal.sodium);
         totals.eggs += numberValue(meal.eggs);
         return totals;
-      }, { kcal: 0, protein: 0, carbs: 0, fat: 0, eggs: 0 });
+      }, { kcal: 0, protein: 0, carbs: 0, fat: 0, sodium: 0, eggs: 0 });
     }
 
     function supplementCount(day) {
@@ -2242,6 +2314,12 @@
       refs.summaryProteinNote.textContent = diet.protein < DIET_TARGETS.protein
         ? `还差 ${round(DIET_TARGETS.protein - diet.protein, 1)} g`
         : "已达到目标";
+      const sodiumOver = diet.sodium > DIET_TARGETS.sodium;
+      refs.summarySodium.textContent = `${round(diet.sodium)} / ${DIET_TARGETS.sodium} mg`;
+      refs.summarySodiumNote.textContent = sodiumOver
+        ? `已超标 ${round(diet.sodium - DIET_TARGETS.sodium)} mg`
+        : `还可摄入 ${round(DIET_TARGETS.sodium - diet.sodium)} mg`;
+      refs.summarySodiumCard.classList.toggle("is-over", sodiumOver);
       refs.summaryEggs.textContent = `${round(diet.eggs, 1)} / ${DIET_TARGETS.eggs} 个`;
       refs.summaryEggsNote.textContent = diet.eggs > DIET_TARGETS.eggs
         ? "已超过每日上限"
@@ -2254,10 +2332,12 @@
       refs.targetProteinValue.textContent = `${macroText(diet.protein, DIET_TARGETS.protein)} g`;
       refs.targetCarbsValue.textContent = `${macroText(diet.carbs, DIET_TARGETS.carbs)} g`;
       refs.targetFatValue.textContent = `${macroText(diet.fat, DIET_TARGETS.fat)} g`;
+      refs.targetSodiumValue.textContent = `${macroText(diet.sodium, DIET_TARGETS.sodium)} mg`;
       refs.targetKcal.classList.toggle("is-over", diet.kcal > DIET_TARGETS.kcal);
       refs.targetProtein.classList.toggle("is-over", diet.protein > 140);
       refs.targetCarbs.classList.toggle("is-over", diet.carbs > DIET_TARGETS.carbs + 30);
       refs.targetFat.classList.toggle("is-over", diet.fat > DIET_TARGETS.fat + 10);
+      refs.targetSodium.classList.toggle("is-over", sodiumOver);
       renderTrainingEnergy(day);
     }
 
@@ -2378,7 +2458,7 @@
     }
 
     function manualNutritionEntered() {
-      return [refs.labelKcal, refs.labelProtein, refs.labelCarbs, refs.labelFat]
+      return [refs.labelKcal, refs.labelProtein, refs.labelCarbs, refs.labelFat, refs.labelSodium]
         .some((element) => element.value.trim() !== "");
     }
 
@@ -2388,16 +2468,13 @@
       const amount = Math.max(0, numberValue(refs.foodAmount.value));
       const grams = amount * unit.grams;
       const useLabel = manualNutritionEntered();
-      const per100 = useLabel
-        ? {
-            kcal: numberValue(refs.labelKcal.value),
-            protein: numberValue(refs.labelProtein.value),
-            carbs: numberValue(refs.labelCarbs.value),
-            fat: numberValue(refs.labelFat.value)
-          }
-        : food
-          ? { kcal: food.kcal, protein: food.protein, carbs: food.carbs, fat: food.fat }
-          : { kcal: 0, protein: 0, carbs: 0, fat: 0 };
+      const per100 = {
+        kcal: refs.labelKcal.value.trim() !== "" ? numberValue(refs.labelKcal.value) : (food?.kcal ?? 0),
+        protein: refs.labelProtein.value.trim() !== "" ? numberValue(refs.labelProtein.value) : (food?.protein ?? 0),
+        carbs: refs.labelCarbs.value.trim() !== "" ? numberValue(refs.labelCarbs.value) : (food?.carbs ?? 0),
+        fat: refs.labelFat.value.trim() !== "" ? numberValue(refs.labelFat.value) : (food?.fat ?? 0),
+        sodium: refs.labelSodium.value.trim() !== "" ? numberValue(refs.labelSodium.value) : (food?.sodium ?? 0)
+      };
       const factor = grams / 100;
       return {
         food,
@@ -2406,11 +2483,12 @@
         grams,
         useLabel,
         hasSource: Boolean(food) || useLabel,
-        kcalMissing: useLabel && refs.labelKcal.value.trim() === "",
+        kcalMissing: !food && refs.labelKcal.value.trim() === "",
         kcal: per100.kcal * factor,
         protein: per100.protein * factor,
         carbs: per100.carbs * factor,
         fat: per100.fat * factor,
+        sodium: per100.sodium * factor,
         eggs: food?.id === "egg" ? grams / 50 : 0
       };
     }
@@ -2426,7 +2504,8 @@
       refs.foodPreviewMacros.textContent = [
         `蛋白 ${round(result.protein, 1)} g`,
         `碳水 ${round(result.carbs, 1)} g`,
-        `脂肪 ${round(result.fat, 1)} g`
+        `脂肪 ${round(result.fat, 1)} g`,
+        `钠 ${round(result.sodium)} mg`
       ].join(" · ");
 
       if (result.useLabel) {
@@ -2435,7 +2514,9 @@
           result.kcalMissing
         );
       } else if (result.food) {
-        setFoodCalculatorNote(`${result.food.name}参考值 · 当前折算约 ${round(result.grams)} g`);
+        const sourceText = result.food.labelBased ? "标签值" : "参考值";
+        const unitText = result.unit.basisLabel ? `1勺按${result.unit.basisLabel}` : `当前折算约 ${round(result.grams)} g`;
+        setFoodCalculatorNote(`${result.food.name}${sourceText} · ${unitText}`);
       } else if (refs.foodName.value.trim()) {
         setFoodCalculatorNote("未找到内置食物，请展开下方并按包装营养标签填写", true);
       } else {
@@ -2488,6 +2569,10 @@
           <label class="fat-cell">
             <span class="row-label">脂肪</span>
             <input data-field="fat" type="number" min="0" step="0.1" inputmode="decimal" value="${escapeAttribute(meal.fat)}" placeholder="g">
+          </label>
+          <label class="sodium-cell">
+            <span class="row-label">钠</span>
+            <input data-field="sodium" type="number" min="0" step="1" inputmode="numeric" value="${escapeAttribute(meal.sodium)}" placeholder="mg">
           </label>
           <label class="egg-cell">
             <span class="row-label">鸡蛋</span>
@@ -2811,6 +2896,7 @@
         protein: preset.protein,
         carbs: preset.carbs,
         fat: preset.fat,
+        sodium: preset.sodium,
         eggs: preset.eggs
       });
       refs.dietPreset.value = "";
@@ -2851,10 +2937,11 @@
         protein: round(result.protein, 1),
         carbs: round(result.carbs, 1),
         fat: round(result.fat, 1),
+        sodium: round(result.sodium),
         eggs: round(result.eggs, 1)
       });
       refs.foodName.value = "";
-      [refs.labelKcal, refs.labelProtein, refs.labelCarbs, refs.labelFat].forEach((element) => {
+      [refs.labelKcal, refs.labelProtein, refs.labelCarbs, refs.labelFat, refs.labelSodium].forEach((element) => {
         element.value = "";
       });
       lastMatchedFoodId = "";
@@ -2868,7 +2955,7 @@
     refs.foodName.addEventListener("change", () => syncFoodCalculator(true));
     refs.foodAmount.addEventListener("input", renderFoodPreview);
     refs.foodUnit.addEventListener("change", renderFoodPreview);
-    [refs.labelKcal, refs.labelProtein, refs.labelCarbs, refs.labelFat].forEach((element) => {
+    [refs.labelKcal, refs.labelProtein, refs.labelCarbs, refs.labelFat, refs.labelSodium].forEach((element) => {
       element.addEventListener("input", renderFoodPreview);
     });
 
@@ -2882,7 +2969,7 @@
       if (!meal) {
         return;
       }
-      if (["kcal", "protein", "carbs", "fat", "eggs"].includes(field)) {
+      if (["kcal", "protein", "carbs", "fat", "sodium", "eggs"].includes(field)) {
         meal[field] = event.target.value === "" ? "" : Number(event.target.value);
       } else {
         meal[field] = event.target.value;
@@ -2987,7 +3074,7 @@
     refs.exportCsv.addEventListener("click", () => {
       const headers = [
         "日期", "训练类型", "训练分钟", "动作数", "总组数", "训练容量kg",
-        "训练消耗kcal", "热量kcal", "蛋白质g", "碳水g", "脂肪g", "鸡蛋个", "补剂完成数",
+        "训练消耗kcal", "热量kcal", "蛋白质g", "碳水g", "脂肪g", "钠mg", "鸡蛋个", "补剂完成数",
         "体重kg", "睡眠h", "饮水ml", "疼痛0-10", "疑似急性发作", "训练备注", "身体备注"
       ];
       const rows = Object.keys(state.days).sort().filter((key) => isRecorded(state.days[key])).map((key) => {
@@ -3007,6 +3094,7 @@
           round(diet.protein, 1),
           round(diet.carbs, 1),
           round(diet.fat, 1),
+          round(diet.sodium, 1),
           round(diet.eggs, 1),
           supplementCount(day),
           day.body.weight,
