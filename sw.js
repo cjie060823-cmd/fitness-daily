@@ -1,4 +1,4 @@
-const CACHE_NAME = "fitness-daily-v7";
+const CACHE_NAME = "fitness-daily-v8";
 const CORE_ASSETS = [
   "./",
   "./index.html",

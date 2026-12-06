@@ -1439,7 +1439,7 @@
           <div>
             <p class="section-kicker">Nutrition</p>
             <h2 id="diet-title">饮食记录</h2>
-            <p class="heading-note">输入食物和份量即可估算热量与钠；酱料可按“勺”记录，包装食品可按每 100 g 标签计算。</p>
+            <p class="heading-note">输入食物和份量即可估算热量与钠；酱料默认只计入口的一半，实际吃完一整勺时改选“整勺全量”。</p>
           </div>
           <button class="danger-button" id="clear-day" type="button">
             <svg class="icon" aria-hidden="true"><use href="#icon-trash"></use></svg>
@@ -1620,7 +1620,7 @@
     </section>
 
     <p class="footer">
-      <strong>数据说明：</strong>本页只保存在当前浏览器的本地存储中，不会上传到网络。清理浏览器数据、更换浏览器或更换设备后记录不会自动同步，建议每周导出一次 JSON 备份。内置食物参考《中国食物成分表》常见可食部数值、USDA FoodData Central 与常见食品标签整理，并受品种、烹调方式和品牌影响；包装食品请以实际营养标签为准。荞麦面已按每 100 g 标签录入；生抽、凉拌汁和牛肉酱已按你提供的包装标签录入：生抽 1 勺按 10 mL、凉拌汁 1 勺按 15 mL、牛肉酱 1 勺按 10 g 折算，实际用勺大小会使结果产生偏差；更换品牌时，可在“包装食品”中按每 100 g 标签值覆盖。钠 2000 mg/天为《中国居民膳食指南（2022）》食盐少于 5 g/天的换算参考值，个人目标应以医生或营养师建议为准。训练消耗按 ACSM 代谢方程及 <a href="https://pacompendium.com/adult-compendium/" target="_blank" rel="noopener noreferrer">2024 Adult Compendium of Physical Activities</a> 的 MET 思路估算，误差可达约 20%–30%，仅作趋势参考，不替代实测。营养与训练数值不替代医生或营养师处方。
+      <strong>数据说明：</strong>本页只保存在当前浏览器的本地存储中，不会上传到网络。清理浏览器数据、更换浏览器或更换设备后记录不会自动同步，建议每周导出一次 JSON 备份。内置食物参考《中国食物成分表》常见可食部数值、USDA FoodData Central 与常见食品标签整理，并受品种、烹调方式和品牌影响；包装食品请以实际营养标签为准。荞麦面已按每 100 g 标签录入；生抽、凉拌汁和牛肉酱已按你提供的包装标签录入：生抽 1 勺按 10 mL、凉拌汁 1 勺按 15 mL、牛肉酱 1 勺按 10 g，默认“勺（入口一半）”只计入一半，选择“整勺全量”时才按整份计算；实际用勺大小仍会使结果产生偏差，更换品牌时可在“包装食品”中按每 100 g 标签值覆盖。钠 2000 mg/天为《中国居民膳食指南（2022）》食盐少于 5 g/天的换算参考值，个人目标应以医生或营养师建议为准。训练消耗按 ACSM 代谢方程及 <a href="https://pacompendium.com/adult-compendium/" target="_blank" rel="noopener noreferrer">2024 Adult Compendium of Physical Activities</a> 的 MET 思路估算，误差可达约 20%–30%，仅作趋势参考，不替代实测。营养与训练数值不替代医生或营养师处方。
     </p>
   </main>
 
@@ -1739,9 +1739,48 @@
     ];
 
     const GRAM_UNIT = { key: "g", label: "克", short: "g", grams: 1 };
-    const TEN_MILLILITER_SPOON_UNIT = { key: "勺", label: "勺（标签1份 = 10 mL）", short: "勺", grams: 10, basisLabel: "10 mL标签份量" };
-    const FIFTEEN_MILLILITER_SPOON_UNIT = { key: "勺", label: "勺（标签1份 = 15 mL）", short: "勺", grams: 15, basisLabel: "15 mL标签份量" };
-    const TEN_GRAM_SPOON_UNIT = { key: "勺", label: "勺（约10 g）", short: "勺", grams: 10, basisLabel: "10 g估算" };
+    const HALF_TEN_MILLILITER_SPOON_UNIT = {
+      key: "half-spoon",
+      label: "勺（只计入口一半，约5 mL）",
+      short: "勺（入口一半）",
+      grams: 5,
+      basisLabel: "标签一勺10 mL，只按入口一半计"
+    };
+    const FULL_TEN_MILLILITER_SPOON_UNIT = {
+      key: "full-spoon",
+      label: "整勺全量（标签10 mL）",
+      short: "整勺",
+      grams: 10,
+      basisLabel: "标签一勺10 mL，整勺全部计入"
+    };
+    const HALF_FIFTEEN_MILLILITER_SPOON_UNIT = {
+      key: "half-spoon",
+      label: "勺（只计入口一半，约7.5 mL）",
+      short: "勺（入口一半）",
+      grams: 7.5,
+      basisLabel: "标签一勺15 mL，只按入口一半计"
+    };
+    const FULL_FIFTEEN_MILLILITER_SPOON_UNIT = {
+      key: "full-spoon",
+      label: "整勺全量（标签15 mL）",
+      short: "整勺",
+      grams: 15,
+      basisLabel: "标签一勺15 mL，整勺全部计入"
+    };
+    const HALF_TEN_GRAM_SPOON_UNIT = {
+      key: "half-spoon",
+      label: "勺（只计入口一半，约5 g）",
+      short: "勺（入口一半）",
+      grams: 5,
+      basisLabel: "标签一勺约10 g，只按入口一半计"
+    };
+    const FULL_TEN_GRAM_SPOON_UNIT = {
+      key: "full-spoon",
+      label: "整勺全量（约10 g）",
+      short: "整勺",
+      grams: 10,
+      basisLabel: "标签一勺约10 g，整勺全部计入"
+    };
     const FOOD_DATABASE = [
       {
         id: "egg", name: "水煮鸡蛋", aliases: ["鸡蛋", "煮鸡蛋", "蛋"],
@@ -1865,18 +1904,18 @@
       },
       {
         id: "light-soy-sauce", name: "生抽（包装标签）", aliases: ["生抽", "酱油", "味极鲜", "凉拌酱油", "金标生抽"],
-        kcal: 81.3, protein: 13, carbs: 7, fat: 0, sodium: 7070, defaultUnit: "勺", labelBased: true,
-        units: [GRAM_UNIT, TEN_MILLILITER_SPOON_UNIT]
+        kcal: 81.3, protein: 13, carbs: 7, fat: 0, sodium: 7070, defaultUnit: "half-spoon", labelBased: true,
+        units: [GRAM_UNIT, HALF_TEN_MILLILITER_SPOON_UNIT, FULL_TEN_MILLILITER_SPOON_UNIT]
       },
       {
         id: "salad-dressing", name: "凉拌汁（包装标签）", aliases: ["凉拌汁", "凉拌酱汁", "油醋汁", "沙拉汁", "海天凉拌汁"],
-        kcal: 66.9, protein: 9.3, carbs: 7.3, fat: 0, sodium: 4847, defaultUnit: "勺", labelBased: true,
-        units: [GRAM_UNIT, FIFTEEN_MILLILITER_SPOON_UNIT]
+        kcal: 66.9, protein: 9.3, carbs: 7.3, fat: 0, sodium: 4847, defaultUnit: "half-spoon", labelBased: true,
+        units: [GRAM_UNIT, HALF_FIFTEEN_MILLILITER_SPOON_UNIT, FULL_FIFTEEN_MILLILITER_SPOON_UNIT]
       },
       {
         id: "beef-paste", name: "牛肉酱（包装标签）", aliases: ["牛肉酱", "香辣牛肉酱", "拌饭酱"],
-        kcal: 477, protein: 5.4, carbs: 9.6, fat: 47, sodium: 2400, defaultUnit: "勺", labelBased: true,
-        units: [GRAM_UNIT, TEN_GRAM_SPOON_UNIT]
+        kcal: 477, protein: 5.4, carbs: 9.6, fat: 47, sodium: 2400, defaultUnit: "half-spoon", labelBased: true,
+        units: [GRAM_UNIT, HALF_TEN_GRAM_SPOON_UNIT, FULL_TEN_GRAM_SPOON_UNIT]
       }
     ];
 
@@ -2515,7 +2554,9 @@
         );
       } else if (result.food) {
         const sourceText = result.food.labelBased ? "标签值" : "参考值";
-        const unitText = result.unit.basisLabel ? `1勺按${result.unit.basisLabel}` : `当前折算约 ${round(result.grams)} g`;
+        const unitText = result.unit.basisLabel
+          ? `${result.unit.label} · 当前按约 ${round(result.grams, 1)} g计入`
+          : `当前折算约 ${round(result.grams, 1)} g`;
         setFoodCalculatorNote(`${result.food.name}${sourceText} · ${unitText}`);
       } else if (refs.foodName.value.trim()) {
         setFoodCalculatorNote("未找到内置食物，请展开下方并按包装营养标签填写", true);
